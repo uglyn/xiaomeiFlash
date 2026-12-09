@@ -1,0 +1,34 @@
+@echo off
+setlocal enabledelayedexpansion
+chcp 936 >nul
+
+echo([%time%] [%~nx0]脚本启动
+call "%modulesDir%logger.bat" "%~nx0" "脚本启动"
+
+:select_file
+echo.
+echo(仅支持拖入 vbmeta.img 默认 vbmeta_system.img vbmeta_vendor.img
+call "%modulesDir%choose_file.bat" "imgFile" "vbmeta.img" || exit /b 1
+set "imgFile=!imgFile:"=!"
+for %%f in ("%imgFile%") do set "partName=%%~nf"
+for %%m in (vbmeta vbmeta_system vbmeta_vendor) do if /i "!partName!"=="%%m" goto start
+    echo(仅支持 vbmeta.img vbmeta_system.img 或 vbmeta_vendor.img
+    echo(3秒返回
+    call "%modulesDir%usertimeout.bat"
+    goto select_file
+
+:start
+call "%modulesDir%logger.bat" "%~nx0"  "重启到bootloader 可修改成fastboot"
+call "%modulesDir%wait_fastboot_device.bat" "bootloader"
+
+echo(%fastbootp% --disable-verity --disable-verification flash  !partName!  "%imgFile%"
+"%fastbootp%" --disable-verity --disable-verification flash "!partName!" "%imgFile%"
+if errorlevel 1 (
+    echo(刷写失败 请检查设备连接和镜像文件
+    echo( %~nx0异常退出 
+    call "%modulesDir%end.bat" 1
+)
+echo.
+echo(    --------------------------------------------------------------------------------------------
+echo(刷写成功 已经禁用%partName% 开机VB校验
+call "%modulesDir%end.bat" 11

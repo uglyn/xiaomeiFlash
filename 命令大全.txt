@@ -1,0 +1,12 @@
+1获取元数据
+payload_rust.exe "D:\RMX5090 17.0.1.200(1).zip" --metadata=full -o test_meta
+
+"%payloadrustp%" "D:\RMX5090_17.0.1.200.zip" --metadata=full -o "%pd0Dir%logs"
+
+2 shark adb授权
+adb shell sh /storage/emulated/0/Android/data/com.shark.kty/files/start.sh
+
+3 官方取消快照
+fastboot snapshot-update cancel
+
+
